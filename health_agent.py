@@ -48,6 +48,54 @@ class HealthMonitorAgent:
             }
         }
     
+    def analyze_sleep_patterns(self, user_id, sleep_data):
+        """分析睡眠模式"""
+        if user_id not in self.user_profiles:
+            return "错误：用户未注册"
+        
+        results = {
+            "sleep_quality": "unknown",
+            "recommendations": [],
+            "concerns": []
+        }
+        
+        # 分析睡眠时长
+        avg_sleep_duration = sleep_data.get("avg_duration", 0)
+        if avg_sleep_duration < 6:
+            results["concerns"].append("睡眠时间偏少（成人建议7-9小时）")
+            results["recommendations"].append("尝试延长睡眠时间，保持规律作息")
+        elif avg_sleep_duration > 9:
+            results["concerns"].append("睡眠时间偏长")
+            results["recommendations"].append("适当调整睡眠时间，避免过度睡眠")
+        else:
+            results["sleep_quality"] = "good"
+        
+        # 分析入睡时间
+        avg_bedtime = sleep_data.get("avg_bedtime", "")
+        if avg_bedtime and (int(avg_bedtime.split(":")[0]) > 23 or int(avg_bedtime.split(":")[0]) < 21):
+            results["recommendations"].append("建议保持规律的睡眠时间（21:00-23:00）")
+        
+        # 分析睡眠效率
+        sleep_efficiency = sleep_data.get("efficiency", 0)
+        if sleep_efficiency < 85:
+            results["concerns"].append("睡眠效率偏低")
+            results["recommendations"].extend([
+                "改善睡眠环境（温度、光线、噪音）",
+                "睡前避免电子设备使用",
+                "建立睡前放松习惯"
+            ])
+        
+        # 根据年龄调整建议
+        age = self.user_profiles[user_id]["age"]
+        if age and age > 65:
+            results["recommendations"].extend([
+                "老年人睡眠需求略有减少，但质量更重要",
+                "白天适度光照有助于调节生物钟",
+                "避免长时间午睡影响夜间睡眠"
+            ])
+        
+        return results
+    
     def register_user(self, user_id, profile_data):
         """注册用户并建立健康档案"""
         self.user_profiles[user_id] = {

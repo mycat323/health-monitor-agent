@@ -48,6 +48,14 @@ def generate_report(user_id):
     result = agent.generate_health_report(user_id, period)
     return jsonify(result)
 
+@app.route('/analyze_sleep/<user_id>', methods=['POST'])
+def analyze_sleep(user_id):
+    """分析睡眠模式"""
+    data = request.json
+    sleep_data = data.get('sleep_data', {})
+    result = agent.analyze_sleep_patterns(user_id, sleep_data)
+    return jsonify(result)
+
 @app.route('/', methods=['GET'])
 def health_check():
     """健康检查端点"""
